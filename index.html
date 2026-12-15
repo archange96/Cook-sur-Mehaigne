@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6EFE0">
+<title>Carnet de cuisine</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23587A5C'/%3E%3Cpath d='M16 20h32v26H16z' fill='%23F6EFE0'/%3E%3Cpath d='M32 20v26' stroke='%23B4522D' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+  /* Layout: une colonne étroite façon application, barre d'onglets fixe en bas, feuilles plein écran pour la fiche et le formulaire */
+  :root {
+    --bg: #F6EFE0;
+    --surface: #FFFAF0;
+    --surface2: #EDE4CF;
+    --fg: #2B2720;
+    --muted: #6F6755;
+    --line: #E0D5BA;
+    --sage: #587A5C;
+    --sage-l: #DDE7D5;
+    --sage-t: #3F5E43;
+    --on-sage: #FFFFFF;
+    --terra: #B4522D;
+    --terra-l: #F4DACB;
+    --terra-t: #9A4322;
+    --on-terra: #FFFFFF;
+    --shadow: 0 1px 2px rgba(60, 45, 20, .08), 0 6px 18px rgba(60, 45, 20, .07);
+    --font-d: 'Bricolage Grotesque', 'Avenir Next', 'Trebuchet MS', sans-serif;
+    --font-b: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --nav-h: 64px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1C1A15; --surface: #262319; --surface2: #322E23; --fg: #F1EAD8; --muted: #A8A08B; --line: #3B3629;
+      --sage: #8FB293; --sage-l: #2C3A2E; --sage-t: #B3D1B6; --on-sage: #152017;
+      --terra: #E48B69; --terra-l: #46291E; --terra-t: #F0A98C; --on-terra: #25120A;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1C1A15; --surface: #262319; --surface2: #322E23; --fg: #F1EAD8; --muted: #A8A08B; --line: #3B3629;
+    --sage: #8FB293; --sage-l: #2C3A2E; --sage-t: #B3D1B6; --on-sage: #152017;
+    --terra: #E48B69; --terra-l: #46291E; --terra-t: #F0A98C; --on-terra: #25120A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html.lock { overflow: hidden; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-b); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input, select, textarea { font: inherit; color: var(--fg); }
+  .sr { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 170px; }
+
+  /* En-tête */
+  .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--terra-t); }
+  h1 { margin: 0; font-family: var(--font-d); font-size: 32px; line-height: 1.08; font-weight: 700; text-wrap: balance; }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  header.top { margin-bottom: 18px; }
+
+  /* Recherche et filtres */
+  .search { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; }
+  .search::placeholder { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .chip { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; font-size: 15px; }
+  .chip.on { background: var(--sage); border-color: var(--sage); color: var(--on-sage); }
+
+  /* Cartes recettes */
+  .list { display: grid; gap: 12px; }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+  .card.on { border-color: var(--sage); background: color-mix(in srgb, var(--sage-l) 55%, var(--surface)); }
+  .card-main { min-width: 0; text-align: left; background: none; border: 0; padding: 16px 12px 16px 18px; }
+  .card-main h3 { margin: 8px 0 4px; font-family: var(--font-d); font-size: 20px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+  .meta { margin: 0; color: var(--muted); font-size: 14px; }
+  .cat { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--surface2); color: var(--fg); }
+  .cat-0 { background: var(--sage-l); color: var(--sage-t); }
+  .cat-1 { background: var(--terra-l); color: var(--terra-t); }
+  .pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 84px; padding: 12px; border-left: 1.5px dashed var(--line); cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .card.on .pick { color: var(--sage-t); }
+  .box { position: relative; flex: none; width: 32px; height: 32px; border-radius: 10px; border: 2px solid var(--sage); background: var(--surface); }
+  .box::after { content: ""; position: absolute; left: 10px; top: 4px; width: 8px; height: 15px; border: solid var(--on-sage); border-width: 0 3px 3px 0; transform: rotate(45deg); display: none; }
+  input:checked + .box { background: var(--sage); }
+  input:checked + .box::after { display: block; }
+  input:focus-visible + .box { outline: 3px solid var(--terra); outline-offset: 2px; }
+
+  .empty { padding: 28px 20px; text-align: center; background: var(--surface); border: 1.5px dashed var(--line); border-radius: 20px; color: var(--muted); }
+  .empty strong { display: block; margin-bottom: 6px; color: var(--fg); font-family: var(--font-d); font-size: 19px; }
+  .empty .btn { margin-top: 14px; }
+
+  /* Boutons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border-radius: 16px; border: 1.5px solid transparent; font-size: 16px; font-weight: 700; }
+  .btn-primary { background: var(--terra); color: var(--on-terra); }
+  .btn-sage { background: var(--sage); color: var(--on-sage); }
+  .btn-ghost { background: var(--surface); border-color: var(--line); }
+  .btn-danger { background: var(--terra-l); color: var(--terra-t); }
+  .btn-block { width: 100%; }
+  .btn:focus-visible, .chip:focus-visible, .tab:focus-visible, .card-main:focus-visible, .fab:focus-visible, .icon-btn:focus-visible, .btn-back:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
+  .fab { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px), calc(50vw - 264px)); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px); min-height: 56px; padding: 0 24px 0 20px; border: 0; border-radius: 999px; background: var(--terra); color: var(--on-terra); font-size: 16px; font-weight: 700; box-shadow: 0 8px 22px rgba(120, 50, 20, .32); display: flex; align-items: center; gap: 8px; }
+  .fab span { font-size: 26px; line-height: 1; margin-top: -2px; }
+
+  /* Barre d'onglets */
+  .tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1.5px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabbar-in { max-width: 560px; height: var(--nav-h); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .tab .ico { display: grid; place-items: center; width: 58px; height: 30px; border-radius: 999px; }
+  .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active { color: var(--sage-t); }
+  .tab.active .ico { background: var(--sage-l); }
+  .badge { position: absolute; top: 5px; left: calc(50% + 8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--terra); color: var(--on-terra); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+
+  /* Liste de courses */
+  .menu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .menu-chips span { padding: 4px 10px; border-radius: 999px; background: var(--sage-l); color: var(--sage-t); font-size: 13px; font-weight: 600; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .add-row input { flex: 1; min-width: 0; }
+  h2.sec, h3.sec { margin: 22px 0 10px; font-family: var(--font-d); font-size: 18px; font-weight: 700; }
+  .rows { display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; cursor: pointer; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .nm { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .row .from { display: block; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .row .qty { flex: none; font-weight: 700; color: var(--terra-t); font-variant-numeric: tabular-nums; text-align: right; }
+  .row.done { background: transparent; border-style: dashed; }
+  .row.done .nm, .row.done .qty { text-decoration: line-through; color: var(--muted); }
+  .icon-btn { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--surface2); font-size: 16px; font-weight: 700; display: grid; place-items: center; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .tools .btn { min-height: 46px; font-size: 15px; }
+
+  /* Formulaires */
+  .field { display: grid; gap: 6px; margin-bottom: 18px; }
+  .field > span, .lbl { font-size: 14px; font-weight: 700; }
+  .inp { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; }
+  textarea.inp { min-height: 170px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+  .inp:focus-visible { outline: 2px solid var(--sage); outline-offset: 1px; border-color: var(--sage); }
+  .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg { position: relative; display: block; }
+  .seg span { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; cursor: pointer; }
+  .seg input:checked + span { background: var(--sage); border-color: var(--sage); color: var(--on-sage); }
+  .seg input:focus-visible + span { outline: 3px solid var(--terra); outline-offset: 2px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper .icon-btn { width: 52px; height: 52px; font-size: 24px; }
+  .stepper .inp { width: 84px; text-align: center; font-weight: 700; }
+  .ing { display: grid; gap: 8px; padding: 10px; margin-bottom: 10px; background: var(--surface2); border-radius: 16px; }
+  .ing2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 44px; gap: 8px; align-items: center; }
+  .ferr { min-height: 20px; margin: 0 0 10px; color: var(--terra-t); font-weight: 600; font-size: 14px; }
+  .hint { margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
+
+  /* Feuilles plein écran */
+  .sheet { position: fixed; z-index: 40; inset: 0; overflow-y: auto; background: var(--bg); padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; }
+  .sheet-in { max-width: 560px; margin: 0 auto; min-height: calc(100% - 96px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px 40px; }
+  .sbar { margin: 4px 0 14px; }
+  .btn-back { min-height: 48px; padding: 0 14px 0 0; background: none; border: 0; font-weight: 700; color: var(--sage-t); font-size: 16px; }
+  .sheet h2 { margin: 10px 0 4px; font-family: var(--font-d); font-size: 30px; line-height: 1.1; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+  .sheet-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 1.5px solid var(--line); padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .sheet-bar > div { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+  .sheet-bar .btn { flex: 1; }
+  .menu-toggle { display: flex; align-items: center; gap: 14px; margin: 16px 0 4px; padding: 14px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; font-weight: 700; cursor: pointer; position: relative; }
+  .ilist { list-style: none; margin: 0; padding: 0; }
+  .ilist li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1.5px dashed var(--line); }
+  .ilist .q { flex: none; font-weight: 700; color: var(--terra-t); font-variant-numeric: tabular-nums; }
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+  ol.steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; background: var(--terra-l); color: var(--terra-t); font-weight: 700; display: grid; place-items: center; }
+  ol.steps li span { padding-top: 4px; overflow-wrap: anywhere; }
+  .delzone { margin-top: 30px; display: grid; gap: 10px; }
+  .delzone p { margin: 0; font-weight: 600; }
+  .delzone .two { display: flex; gap: 10px; }
+  .delzone .two .btn { flex: 1; }
+
+  /* Données */
+  .panel { margin-bottom: 18px; padding: 18px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; }
+  .panel h2 { margin: 0 0 6px; font-family: var(--font-d); font-size: 20px; }
+  .panel p { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
+  .panel textarea.inp { min-height: 130px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; margin-bottom: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-row .btn { flex: 1 1 150px; }
+  .warn { padding: 12px 14px; margin-bottom: 18px; border-radius: 14px; background: var(--terra-l); color: var(--terra-t); font-weight: 600; font-size: 14.5px; }
+  .file { display: block; width: 100%; margin-bottom: 12px; padding: 10px; border: 1.5px dashed var(--line); border-radius: 14px; background: var(--bg); font-size: 14px; }
+
+  /* Personnes, tags, import par lien */
+  .people { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 14px; padding: 12px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; }
+  .sheet .people { margin-top: 16px; }
+  .people-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 150px; }
+  .people-t .lbl { font-size: 15px; }
+  .people-t .hint { margin: 0; }
+  .people .stepper { gap: 8px; flex: none; }
+  .people .icon-btn { width: 48px; height: 48px; font-size: 22px; background: var(--sage-l); color: var(--sage-t); }
+  .ppl-n { min-width: 70px; text-align: center; font-size: 14px; font-weight: 700; }
+  .ppl-n b { font-family: var(--font-d); font-size: 24px; }
+  .tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tagpill { padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--terra); color: var(--terra-t); font-size: 12.5px; font-weight: 600; }
+  .tchips { margin-top: -6px; }
+  .tchip { min-height: 40px; font-size: 14px; padding: 0 15px; }
+  .tchip.on { background: var(--terra); border-color: var(--terra); color: var(--on-terra); }
+  .tagbox { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .tg { position: relative; }
+  .tg span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; cursor: pointer; }
+  .tg input:checked + span { background: var(--terra); border-color: var(--terra); color: var(--on-terra); }
+  .tg input:focus-visible + span { outline: 3px solid var(--terra); outline-offset: 2px; }
+  .tm { display: inline-flex; align-items: center; padding-left: 14px; border-radius: 999px; background: var(--terra-l); color: var(--terra-t); font-weight: 600; }
+  .tm button { width: 44px; height: 44px; border: 0; background: none; font-weight: 700; color: inherit; }
+  .panel .add-row { margin-bottom: 14px; }
+  .imp textarea.inp { font-family: var(--font-b); font-size: 16px; min-height: 96px; }
+
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px); transform: translate(-50%, 8px); max-width: min(92vw, 420px); padding: 12px 18px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <main id="view"></main>
+</div>
+
+<button class="fab" id="fab" data-act="new" type="button"><span aria-hidden="true">+</span> Nouvelle recette</button>
+
+<nav class="tabbar" aria-label="Navigation principale">
+  <div class="tabbar-in">
+    <button class="tab" data-tab="recipes" type="button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/><path d="M9 8h7"/></svg></span>Recettes</button>
+    <button class="tab" data-tab="courses" type="button"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg></span>Courses<span class="badge" id="badge" hidden></span></button>
+    <button class="tab" data-tab="data" type="button"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg></span>Sauvegarde</button>
+  </div>
+</nav>
+
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  var KEY = 'carnet-cuisine-v1';
+  var CATS = ['Entrée', 'Plat', 'Dessert'];
+  var UNITS = [['g', 'g'], ['kg', 'kg'], ['ml', 'ml'], ['cl', 'cl'], ['l', 'l'], ['pièce', 'pièce(s)'], ['c. à soupe', 'c. à soupe'], ['c. à café', 'c. à café'], ['pincée', 'pincée'], ['', 'sans unité']];
+  var storageOK = true;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var uid = function () { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+  /* ---------- Données ---------- */
+  function ing(name, qty, unit) { return { name: name, qty: qty, unit: unit }; }
+  function seed() {
+    return {
+      recipes: [
+        { id: uid(), title: 'Velouté de potiron', cat: 'Entrée', servings: 4, selected: true, tags: ['Végé'],
+          ingredients: [ing('Potiron', 800, 'g'), ing('Oignon', 1, 'pièce'), ing('Beurre', 20, 'g'), ing('Bouillon de légumes', 750, 'ml'), ing('Crème liquide', 150, 'ml'), ing('Noix de muscade', 1, 'pincée')],
+          steps: 'Éplucher le potiron et le couper en cubes. Émincer l\'oignon.\nFaire fondre le beurre dans une grande casserole et y faire revenir l\'oignon 3 minutes.\nAjouter le potiron et le bouillon chaud. Cuire 25 minutes à frémissement.\nMixer, ajouter la crème et la muscade, rectifier l\'assaisonnement et servir chaud.' },
+        { id: uid(), title: 'Lasagnes à la bolognaise', cat: 'Plat', servings: 6, selected: true, tags: ['Cheat meal'],
+          ingredients: [ing('Feuilles de lasagne', 250, 'g'), ing('Viande hachée', 500, 'g'), ing('Oignon', 1, 'pièce'), ing('Coulis de tomate', 500, 'ml'), ing('Beurre', 40, 'g'), ing('Farine', 40, 'g'), ing('Lait', 500, 'ml'), ing('Gruyère râpé', 150, 'g')],
+          steps: 'Faire revenir l\'oignon émincé, puis la viande. Ajouter le coulis et laisser mijoter 20 minutes.\nPréparer la béchamel : fondre le beurre, ajouter la farine, puis le lait en fouettant jusqu\'à épaississement.\nMonter les lasagnes dans un plat : sauce, pâtes, béchamel, et recommencer.\nTerminer par le gruyère. Enfourner 40 minutes à 180 °C.' },
+        { id: uid(), title: 'Tarte aux pommes', cat: 'Dessert', servings: 6, selected: true, tags: ['Végé'],
+          ingredients: [ing('Farine', 250, 'g'), ing('Beurre', 125, 'g'), ing('Sucre', 80, 'g'), ing('Œuf', 1, 'pièce'), ing('Eau froide', 3, 'c. à soupe'), ing('Pommes', 5, 'pièce')],
+          steps: 'Sabler la farine avec le beurre froid, ajouter 30 g de sucre, l\'œuf et l\'eau. Former une boule et laisser reposer 30 minutes.\nÉtaler la pâte dans un moule et la piquer à la fourchette.\nDisposer les pommes en lamelles et saupoudrer du sucre restant.\nCuire 35 minutes à 180 °C.' }
+      ],
+      shopping: { checked: {}, manual: [{ id: uid(), text: 'Sopalin', done: false }] },
+      tags: ['Végé', 'Cheat meal'],
+      people: 4
+    };
+  }
+  function clampP(p) { return Math.max(1, Math.min(50, Math.round(Number(p)) || 4)); }
+  function cleanTags(t) {
+    var out = [];
+    (Array.isArray(t) ? t : []).forEach(function (x) {
+      x = String(x == null ? '' : x).trim().slice(0, 24);
+      if (x && !out.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) out.push(x);
+    });
+    return out;
+  }
+  function mkState(recipes, shopping, tags, people) {
+    var all = cleanTags(tags);
+    recipes.forEach(function (r) {
+      r.tags = r.tags.map(function (t) {
+        var m = all.filter(function (a) { return a.toLowerCase() === t.toLowerCase(); })[0];
+        if (!m) all.push(t);
+        return m || t;
+      });
+    });
+    return { recipes: recipes, shopping: shopping, tags: all, people: clampP(people) };
+  }
+  function hasTag(t) { return state.tags.some(function (x) { return x.toLowerCase() === String(t).toLowerCase(); }); }
+  function scale(r) { return state.people / (r.servings || 1); }
+  function cleanRecipe(r) {
+    if (!r || typeof r !== 'object') return null;
+    var title = String(r.title || '').trim(); if (!title) return null;
+    var cat = CATS.indexOf(r.cat) >= 0 ? r.cat : 'Plat';
+    var servings = Math.max(1, Math.round(Number(r.servings)) || 4);
+    var steps = Array.isArray(r.steps) ? r.steps.join('\n') : String(r.steps || '');
+    var ingredients = (Array.isArray(r.ingredients) ? r.ingredients : []).map(function (i) {
+      if (!i) return null;
+      var name = String(i.name || '').trim(); if (!name) return null;
+      var q = Number(String(i.qty == null ? '' : i.qty).replace(',', '.'));
+      if (!isFinite(q) || q <= 0) q = null;
+      var unit = String(i.unit || '');
+      if (!UNITS.some(function (u) { return u[0] === unit; })) unit = '';
+      return { name: name, qty: q, unit: unit };
+    }).filter(Boolean);
+    return { id: String(r.id || uid()).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100), title: title, cat: cat, servings: servings, steps: steps, ingredients: ingredients, tags: cleanTags(r.tags), selected: !!r.selected, createdAt: Number(r.createdAt) || 0 };
+  }
+  function cleanShopping(s) {
+    var out = { checked: {}, manual: [] };
+    if (s && typeof s === 'object') {
+      if (s.checked && typeof s.checked === 'object') Object.keys(s.checked).forEach(function (k) { if (s.checked[k]) out.checked[k] = true; });
+      if (Array.isArray(s.manual)) s.manual.forEach(function (m) { if (m && String(m.text || '').trim()) out.manual.push({ id: String(m.id || uid()).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100), text: String(m.text).trim(), done: !!m.done, at: Number(m.at) || 0 }); });
+    }
+    return out;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        return mkState((d.recipes || []).map(cleanRecipe).filter(Boolean), cleanShopping(d.shopping), d.tags, d.people);
+      }
+    } catch (e) { storageOK = false; }
+    return null;
+  }
+  var state = load() || seed();
+
+  /* ---------- Synchronisation : carnet partagé (db) ou repli local ---------- */
+  var mode = 'loading';            // 'loading' | 'shared' | 'local'
+  var ready = false, slow = false, dbErr = null, readOnly = false, dbh = null, slowT = null;
+  var raw = { rec: {}, tags: {}, checks: {}, manual: {}, people: null };
+  var shadow = { rec: {}, tags: {}, checks: {}, manual: {}, people: 4 };
+  var got = {}, fresh = {};
+  var chain = Promise.resolve();
+
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOK = false; } }
+  function save() {
+    if (mode === 'shared') { if (ready) pushState(); }
+    else if (mode === 'local') saveLocal();
+  }
+  function synced() { return ready && ['rec', 'tags', 'checks', 'manual', 'meta'].every(function (k) { return fresh[k]; }); }
+  function hasLocal() {
+    try { if (localStorage.getItem(KEY + '-adopted')) return 0; } catch (e) {}
+    var l = load(); return l ? l.recipes.length : 0;
+  }
+  function sig(r) { return JSON.stringify([r.title, r.cat, r.servings, r.tags, r.ingredients, r.steps, !!r.selected]); }
+  function hid(k) { var h = 5381; for (var i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36) + k.length.toString(36); }
+  function tid(n) { return 't' + hid(n.toLowerCase()); }
+  function cid(k) { return 'c' + hid(k); }
+
+  function pushState() {
+    if (readOnly) { toast('Lecture seule : demande à être invité comme éditeur.'); rebuildFromDb(); refreshUI(); return; }
+    var ops = [], seen = {}, i;
+    state.recipes.forEach(function (r) {
+      seen[r.id] = 1;
+      var s = sig(r);
+      if (shadow.rec[r.id] !== s) {
+        if (!r.createdAt) r.createdAt = Date.now();
+        ops.push(['set', 'recipes/' + r.id, { title: r.title, cat: r.cat, servings: r.servings, tags: r.tags, ingredients: r.ingredients, steps: r.steps, selected: !!r.selected, createdAt: r.createdAt, updatedAt: Date.now() }]);
+        shadow.rec[r.id] = s;
+      }
+    });
+    Object.keys(shadow.rec).forEach(function (id) { if (!seen[id]) { ops.push(['delete', 'recipes/' + id]); delete shadow.rec[id]; } });
+    var ts = {};
+    state.tags.forEach(function (n) { var id = tid(n); ts[id] = 1; if (!shadow.tags[id]) { ops.push(['set', 'tags/' + id, { name: n }]); shadow.tags[id] = n; } });
+    Object.keys(shadow.tags).forEach(function (id) { if (!ts[id]) { ops.push(['delete', 'tags/' + id]); delete shadow.tags[id]; } });
+    var cs = {};
+    Object.keys(state.shopping.checked).forEach(function (k) { var id = cid(k); cs[id] = 1; if (!shadow.checks[id]) { ops.push(['set', 'checks/' + id, { key: k }]); shadow.checks[id] = 1; } });
+    Object.keys(shadow.checks).forEach(function (id) { if (!cs[id]) { ops.push(['delete', 'checks/' + id]); delete shadow.checks[id]; } });
+    var ms = {};
+    state.shopping.manual.forEach(function (m) {
+      ms[m.id] = 1;
+      var s = JSON.stringify([m.text, m.done]);
+      if (shadow.manual[m.id] !== s) {
+        if (!m.at) m.at = Date.now();
+        ops.push(['set', 'manual/' + m.id, { text: m.text, done: !!m.done, at: m.at }]);
+        shadow.manual[m.id] = s;
+      }
+    });
+    Object.keys(shadow.manual).forEach(function (id) { if (!ms[id]) { ops.push(['delete', 'manual/' + id]); delete shadow.manual[id]; } });
+    if (shadow.people !== state.people) { ops.push(['set', 'meta/settings', { people: state.people }]); shadow.people = state.people; }
+    runOps(ops);
+  }
+  function execOp(op, again) {
+    var ref = dbh.doc(op[1]);
+    return (op[0] === 'set' ? ref.set(op[2]) : ref.delete()).catch(function (e) {
+      if (!again && e && e.code === 'unavailable') return new Promise(function (res) { setTimeout(res, 500 + Math.random() * 500); }).then(function () { return execOp(op, true); });
+      throw e;
+    });
+  }
+  function runOps(ops) {
+    if (!ops.length) return;
+    chain = chain.then(function () {
+      return ops.reduce(function (p, op) { return p.then(function () { return execOp(op); }); }, Promise.resolve());
+    }).catch(writeFailed);
+  }
+  function writeFailed(e) {
+    var c = e && e.code;
+    toast((c === 'invalid_argument' || c === 'permission-denied') ? 'Modification refusée : tu n\'as peut-être pas le droit de modifier ce carnet.' : c === 'quota_exceeded' ? 'Le carnet est plein.' : (c === 'resource_exhausted' || c === 'resource-exhausted') ? 'Trop d\'actions d\'un coup. Réessaie.' : 'Enregistrement impossible pour le moment.');
+    if ((c === 'invalid_argument' || c === 'permission-denied')) readOnly = true;
+    rebuildFromDb(); refreshUI();
+  }
+  function rebuildFromDb() {
+    var recipes = Object.keys(raw.rec).map(function (id) { return raw.rec[id]; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0) || a.title.localeCompare(b.title, 'fr'); });
+    var checked = {};
+    Object.keys(raw.checks).forEach(function (id) { if (raw.checks[id]) checked[raw.checks[id]] = true; });
+    var manual = Object.keys(raw.manual).map(function (id) { return raw.manual[id]; }).filter(function (m) { return m.text; }).sort(function (a, b) { return a.at - b.at; });
+    var tags = Object.keys(raw.tags).map(function (id) { return raw.tags[id]; }).filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+    state = mkState(recipes, { checked: checked, manual: manual }, tags, raw.people);
+    shadow = { rec: {}, tags: {}, checks: {}, manual: {}, people: state.people };
+    state.recipes.forEach(function (r) { shadow.rec[r.id] = sig(r); });
+    Object.keys(raw.tags).forEach(function (id) { shadow.tags[id] = raw.tags[id]; });
+    Object.keys(raw.checks).forEach(function (id) { shadow.checks[id] = 1; });
+    Object.keys(raw.manual).forEach(function (id) { var m = raw.manual[id]; shadow.manual[id] = JSON.stringify([m.text, m.done]); });
+  }
+  function onData() {
+    if (mode !== 'shared' || !ready) return;
+    rebuildFromDb(); refreshUI();
+  }
+  function onDbErr(e) {
+    dbErr = e || { code: 'unavailable' };
+    if (ready) toast('La connexion au carnet partagé est perdue. Recharge la page.'); else render();
+  }
+  function startShared() {
+    var wasLocal = mode === 'local';
+    stopShared();
+    mode = 'shared'; ready = false; slow = false; dbErr = null; got = {}; fresh = {};
+    state = mkState([], { checked: {}, manual: [] }, [], 4);
+    clearTimeout(slowT); slowT = setTimeout(function () { if (!ready) { slow = true; render(); } }, 10000);
+    function hit(k, snap) {
+      got[k] = true; if (!snap.metadata.fromCache) fresh[k] = true;
+      if (!ready && ['rec', 'tags', 'checks', 'manual', 'meta'].every(function (x) { return got[x]; })) { ready = true; clearTimeout(slowT); if (wasLocal) toast('Carnet partagé connecté'); }
+      onData();
+    }
+    unsubs.push(dbh.collection('recipes').onSnapshot(function (snap) {
+      raw.rec = {};
+      snap.docs.forEach(function (d) { var c = cleanRecipe(Object.assign({}, d.data() || {}, { id: d.id })); if (c) raw.rec[d.id] = c; });
+      hit('rec', snap);
+    }, onDbErr));
+    unsubs.push(dbh.collection('tags').onSnapshot(function (snap) {
+      raw.tags = {};
+      snap.docs.forEach(function (d) { var n = String((d.data() || {}).name || '').trim(); if (n) raw.tags[d.id] = n; });
+      hit('tags', snap);
+    }, onDbErr));
+    unsubs.push(dbh.collection('checks').onSnapshot(function (snap) {
+      raw.checks = {};
+      snap.docs.forEach(function (d) { var k = String((d.data() || {}).key || ''); if (k) raw.checks[d.id] = k; });
+      hit('checks', snap);
+    }, onDbErr));
+    unsubs.push(dbh.collection('manual').onSnapshot(function (snap) {
+      raw.manual = {};
+      snap.docs.forEach(function (d) { var x = d.data() || {}; raw.manual[d.id] = { id: d.id, text: String(x.text || '').trim(), done: !!x.done, at: Number(x.at) || 0 }; });
+      hit('manual', snap);
+    }, onDbErr));
+    unsubs.push(dbh.doc('meta/settings').onSnapshot(function (snap) {
+      var x = snap.exists ? snap.data() : null;
+      raw.people = x ? x.people : null;
+      hit('meta', snap);
+    }, onDbErr));
+  }
+  function goLocal() {
+    if (mode === 'local') return;
+    mode = 'local'; ready = true; dbErr = null; clearTimeout(slowT);
+    state = load() || seed(); saveLocal(); render();
+  }
+  var FIREBASE_CONFIG = {
+     apiKey: "AIzaSyAK2xnylLi1KGBaQlvLu5esCkVRNfSzfhI",
+  authDomain: "cook-sur-mehaigne.firebaseapp.com",
+  projectId: "cook-sur-mehaigne",
+    appId: "1:840201208358:web:ba30ae3b63a41f33595ce7"
+  };
+  var auth = null, fb = null, unsubs = [];
+  function stopShared() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
+  function connect() {
+    var cfg = FIREBASE_CONFIG;
+    if (!window.firebase || !cfg.apiKey || cfg.apiKey.indexOf('COLLE') === 0) { goLocal(); return; }
+    try { firebase.initializeApp(cfg); auth = firebase.auth(); fb = firebase.firestore(); } catch (e) { goLocal(); return; }
+    dbh = { doc: function (p) { return fb.doc(p); }, collection: function (p) { return fb.collection(p); } };
+    auth.onAuthStateChanged(function (u) {
+      if (u) { if (mode !== 'shared') startShared(); }
+      else { stopShared(); mode = 'login'; ready = false; dbErr = null; readOnly = false; render(); }
+    }, function () { goLocal(); });
+  }
+  function loginHTML() {
+    return '<form class="panel" id="lform" novalidate><div class="field"><label for="l-email"><span class="lbl">Adresse e-mail</span></label><input class="inp" id="l-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div><div class="field"><label for="l-pw"><span class="lbl">Mot de passe</span></label><input class="inp" id="l-pw" type="password" autocomplete="current-password"></div><p class="ferr" id="l-err" role="alert"></p><button class="btn btn-primary btn-block" type="submit" id="l-btn">Se connecter</button></form>' +
+      '<p class="meta" style="text-align:center"><button class="btn-back" type="button" data-act="go-local" style="padding:0 8px">Utiliser sur cet appareil seulement</button></p>';
+  }
+  function doLogin() {
+    var em = ($('#l-email').value || '').trim(), pw = $('#l-pw').value || '', err = $('#l-err'), btn = $('#l-btn');
+    err.textContent = '';
+    if (!em || !pw) { err.textContent = 'Entre ton e-mail et ton mot de passe.'; return; }
+    btn.disabled = true; btn.textContent = 'Connexion…';
+    auth.signInWithEmailAndPassword(em, pw).catch(function (e) {
+      var c = e && e.code, el = $('#l-err'), b = $('#l-btn');
+      if (el) el.textContent = c === 'auth/too-many-requests' ? 'Trop d\'essais. Réessaie dans quelques minutes.' : c === 'auth/network-request-failed' ? 'Pas de connexion internet.' : (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-email') ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible.';
+      if (b) { b.disabled = false; b.textContent = 'Se connecter'; }
+    });
+  }
+  function dbErrHTML() {
+    var denied = dbErr && dbErr.code === 'permission-denied';
+    return '<div class="empty"><strong>' + (denied ? 'Compte non autorisé' : 'Le carnet partagé est inaccessible') + '</strong>' + (denied ? 'Cette adresse e-mail n\'est pas dans les règles Firestore du projet.' : 'La connexion a échoué. Vérifie ta connexion internet.') + '<br><button class="btn btn-primary" type="button" data-act="logout">Se déconnecter</button><br><button class="btn btn-ghost" type="button" data-act="go-local">Utiliser sur cet appareil seulement</button></div>';
+  }
+  function refreshUI() {
+    if (mode === 'loading' || (mode === 'shared' && !ready)) { render(); return; }
+    if (!sheet.hidden) return;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && view.contains(ae)) {
+      if (ui.tab === 'recipes' && ae.id === 'q') { $('#list').innerHTML = listHTML(); $('#sub').textContent = subRecipes(); }
+      updateBadge(); return;
+    }
+    render();
+  }
+  function roNote() { return readOnly ? '<div class="warn">Tu peux consulter le carnet, pas le modifier. Demande à être invité comme éditeur ou contributeur.</div>' : ''; }
+  function sharePanel() {
+    if (mode !== 'shared') return '<div class="warn">Mode local : tes recettes restent sur cet appareil et ne sont pas partagées. Pour partager à deux, renseigne FIREBASE_CONFIG dans index.html.</div>';
+    var n = synced() ? hasLocal() : 0;
+    return '<section class="panel"><h2>Carnet partagé</h2><p>Connecté en tant que ' + esc(auth && auth.currentUser ? auth.currentUser.email : '') + '. Les recettes, le menu, les tags, le nombre de personnes et la liste de courses sont les mêmes pour les comptes autorisés, en direct.</p><button class="btn btn-ghost btn-block" type="button" data-act="logout">Se déconnecter</button></section>' +
+      (n ? '<section class="panel"><h2>Recettes de cet appareil</h2><p>' + plural(n, 'recette') + ' enregistrée' + (n > 1 ? 's' : '') + ' ici avant le partage.</p><button class="btn btn-sage btn-block" type="button" data-act="adopt-local">Les envoyer au carnet partagé</button></section>' : '');
+  }
+  function adoptLocal() {
+    var l = load(); if (!l || !l.recipes.length) { toast('Rien à envoyer'); return; }
+    var have = {}; state.recipes.forEach(function (r) { have[norm(r.title) + '|' + r.cat] = 1; });
+    var ids = {}; state.recipes.forEach(function (r) { ids[r.id] = 1; });
+    var n = 0, now = Date.now();
+    l.recipes.forEach(function (r, i) {
+      if (have[norm(r.title) + '|' + r.cat]) return;
+      if (ids[r.id]) r.id = uid();
+      r.createdAt = now - i; state.recipes.push(r); n++;
+    });
+    l.tags.forEach(function (t) { if (!hasTag(t)) state.tags.push(t); });
+    l.shopping.manual.forEach(function (m) { if (!state.shopping.manual.some(function (x) { return x.text.toLowerCase() === m.text.toLowerCase(); })) state.shopping.manual.push({ id: uid(), text: m.text, done: m.done, at: now }); });
+    state = mkState(state.recipes, state.shopping, state.tags, state.people);
+    save();
+    try { localStorage.setItem(KEY + '-adopted', '1'); } catch (e) {}
+    render(); toast(n ? plural(n, 'recette') + ' envoyée' + (n > 1 ? 's' : '') : 'Ces recettes sont déjà dans le carnet');
+  }
+  function seedExamples() {
+    var s = seed(), have = {}, now = Date.now(), n = 0;
+    state.recipes.forEach(function (r) { have[norm(r.title) + '|' + r.cat] = 1; });
+    s.recipes.forEach(function (r, i) {
+      if (have[norm(r.title) + '|' + r.cat]) return;
+      r.selected = false; r.createdAt = now - i; state.recipes.push(r); n++;
+    });
+    s.tags.forEach(function (t) { if (!hasTag(t)) state.tags.push(t); });
+    state = mkState(state.recipes, state.shopping, state.tags, state.people);
+    save(); render(); toast(n ? 'Exemples ajoutés' : 'Les exemples sont déjà là');
+  }
+
+  /* ---------- Agrégation des courses ---------- */
+  function norm(s) {
+    var k = s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+    if (k.length > 3 && k.charAt(k.length - 1) === 's') k = k.slice(0, -1);
+    return k;
+  }
+  function shoppingItems() {
+    var map = {}, order = [];
+    state.recipes.filter(function (r) { return r.selected; }).forEach(function (r) {
+      r.ingredients.forEach(function (i) {
+        var key = norm(i.name) + '|' + i.unit;
+        var e = map[key];
+        if (!e) { e = map[key] = { key: key, name: i.name.trim(), unit: i.unit, qty: 0, hasQty: false, from: [] }; order.push(e); }
+        if (i.qty) { e.qty += i.qty * scale(r); e.hasQty = true; }
+        if (e.from.indexOf(r.title) < 0) e.from.push(r.title);
+      });
+    });
+    return order.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr'); });
+  }
+  function fmtNum(n) { return n >= 10 ? Math.round(n).toLocaleString('fr-BE') : (Math.round(n * 100) / 100).toLocaleString('fr-BE', { maximumFractionDigits: 2 }); }
+  function fmtQty(qty, unit, has, ceil) {
+    if (has === false || !qty) return '';
+    if (ceil && unit === 'pièce') qty = Math.ceil(Math.round(qty * 100) / 100);
+    var u = unit === 'pièce' ? (qty > 1 ? 'pièces' : 'pièce') : unit;
+    return fmtNum(qty) + (u ? ' ' + u : '');
+  }
+
+  /* ---------- Interface ---------- */
+  var ui = { tab: 'recipes', q: '', cat: 'Toutes', tags: [], openId: null };
+  var view = $('#view'), sheet = $('#sheet');
+  var sampleFn = null;
+  try { if (window.claude && window.claude.use) window.claude.use('sample').then(function (s) { sampleFn = s || null; }, function () {}); } catch (e) {}
+
+  function peopleHTML(note) {
+    return '<div class="people"><div class="people-t"><span class="lbl">Menu pour</span><span class="hint">' + note + '</span></div>' +
+      '<div class="stepper"><button class="icon-btn" type="button" data-act="ppl" data-d="-1" aria-label="Une personne de moins">−</button><span class="ppl-n"><b>' + state.people + '</b> pers.</span><button class="icon-btn" type="button" data-act="ppl" data-d="1" aria-label="Une personne de plus">+</button></div></div>';
+  }
+  function tagPill(t) { return '<span class="tagpill">' + esc(t) + '</span>'; }
+  function tagLabel(t, checked) {
+    return '<label class="tg"><input class="sr" type="checkbox" name="tag" value="' + esc(t) + '"' + (checked ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
+  }
+  function tagField(r) {
+    return '<div class="field"><span class="lbl">Tags</span><div class="tagbox" id="tagbox">' + state.tags.map(function (t) { return tagLabel(t, r.tags.indexOf(t) >= 0); }).join('') + '</div>' +
+      '<div class="add-row" style="margin:0"><input class="inp" id="f-newtag" type="text" maxlength="24" placeholder="Nouveau tag (ex. rapide)" aria-label="Nouveau tag" autocomplete="off"><button class="btn btn-ghost" type="button" data-act="add-tag">Créer</button></div></div>';
+  }
+  function addFormTag() {
+    var inp = $('#f-newtag'), v = inp.value.trim().slice(0, 24);
+    if (!v) { inp.focus(); return; }
+    var ex = [].slice.call(document.querySelectorAll('#tagbox input')).filter(function (x) { return x.value.toLowerCase() === v.toLowerCase(); })[0];
+    if (ex) ex.checked = true; else $('#tagbox').insertAdjacentHTML('beforeend', tagLabel(v, true));
+    inp.value = ''; inp.focus();
+  }
+  function tagsPanel() {
+    return '<section class="panel"><h2>Mes tags</h2><p>Crée tes étiquettes (végé, cheat meal, rapide…) puis attribue-les dans la fiche d\'une recette.</p>' +
+      '<form class="add-row" id="tform"><input class="inp" id="t-in" type="text" maxlength="24" placeholder="Nouveau tag" aria-label="Nouveau tag" autocomplete="off"><button class="btn btn-sage" type="submit">Créer</button></form>' +
+      (state.tags.length ? '<div class="tagbox">' + state.tags.map(function (t) { return '<span class="tm">' + esc(t) + '<button type="button" data-act="tag-del" data-name="' + esc(t) + '" aria-label="Supprimer le tag ' + esc(t) + '">✕</button></span>'; }).join('') + '</div>' : '<p>Aucun tag pour l\'instant.</p>') + '</section>';
+  }
+  function importPanel() {
+    return '<section class="panel imp"><h2>Importer depuis un lien</h2><p>Colle l\'adresse d\'une recette (Marmiton…) ou son texte copié. Le formulaire se remplit, tu vérifies, puis tu enregistres.</p>' +
+      '<label class="lbl sr" for="u-in">Lien ou texte de la recette</label><textarea class="inp" id="u-in" placeholder="https://www.marmiton.org/recettes/…"></textarea>' +
+      '<p class="ferr" id="u-err" role="alert"></p><button class="btn btn-sage btn-block" type="button" id="u-btn" data-act="extract">Extraire la recette</button></section>';
+  }
+  function sampleErr(e) {
+    var c = e && e.code;
+    if (c === 'not_granted' || c === 'sampling_disabled' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed') return 'Cette fonction n\'est pas autorisée ici. Remplis la recette à la main.';
+    if (c === 'rate_limited') return 'Trop de demandes pour le moment. Réessaie dans un instant.';
+    if (c === 'cancelled') return '';
+    if (c === 'invalid_json' || c === 'refused' || c === 'empty_completion') return 'Je n\'ai pas réussi à lire cette recette. Colle plutôt son texte.';
+    return 'Une erreur est survenue. Réessaie.';
+  }
+  function fillForm(rec) {
+    $('#f-title').value = rec.title;
+    var rd = document.querySelector('input[name="cat"][value="' + rec.cat + '"]'); if (rd) rd.checked = true;
+    $('#f-serv').value = rec.servings;
+    $('#ings').innerHTML = (rec.ingredients.length ? rec.ingredients : [null]).map(function (i) { return ingRow(i); }).join('');
+    $('#f-steps').value = rec.steps;
+    toast('Recette lue. Vérifie puis enregistre.');
+    $('#f-title').scrollIntoView({ block: 'center' });
+  }
+  async function extract() {
+    var raw = ($('#u-in').value || '').trim(), err = $('#u-err'), btn = $('#u-btn');
+    err.textContent = '';
+    if (!raw) { err.textContent = 'Colle un lien ou le texte de la recette.'; return; }
+    if (!sampleFn) { err.textContent = 'Cette fonction n\'est pas disponible ici. Remplis la recette à la main.'; return; }
+    var isUrl = /^https?:\/\/\S+$/i.test(raw), opts = {};
+    if (isUrl) {
+      var lim = null; try { lim = await sampleFn.limits(); } catch (e) {}
+      if (!lim || !lim.webSearch) { err.textContent = 'La lecture d\'un lien n\'est pas disponible ici. Ouvre la recette, copie son texte et colle-le dans ce champ.'; return; }
+      opts.webSearch = true;
+    }
+    var prompt = [
+      'Tu extrais une recette de cuisine. Réponds uniquement par un objet JSON, sans texte autour.',
+      'Format : {"title": texte, "cat": "Entrée" ou "Plat" ou "Dessert", "servings": nombre entier de parts, "ingredients": [{"name": texte, "qty": nombre décimal ou null, "unit": "g" ou "kg" ou "ml" ou "cl" ou "l" ou "pièce" ou "c. à soupe" ou "c. à café" ou "pincée" ou ""}], "steps": [texte]}',
+      'Règles : un ingrédient par entrée, avec son nom sans la quantité (ex. "Œuf", "Farine"). Écris 1/2 sous la forme 0.5. Convertis les autres unités (tasse, verre, noix de beurre…) vers la liste, sinon mets qty à null et unit à "". Une étape par entrée, sans numéro. Reprends fidèlement le contenu, n’invente rien.',
+      isUrl ? 'Recette à lire sur cette page : ' + raw + '\nSi tu ne peux pas lire le contenu réel de cette page, réponds exactement {"error":"introuvable"}. Ne reconstitue jamais une recette à partir de l’adresse seule.' : 'Texte de la recette :\n' + raw.slice(0, 20000)
+    ].join('\n');
+    btn.disabled = true; btn.textContent = 'Lecture en cours…';
+    try {
+      var data = await sampleFn.json(prompt, opts);
+      var rec = (data && !data.error) ? cleanRecipe(data) : null;
+      if (!rec) { err.textContent = isUrl ? 'Je n\'ai pas pu lire cette page. Copie le texte de la recette et colle-le ici.' : 'Je n\'ai pas trouvé de recette dans ce texte.'; }
+      else { fillForm(rec); }
+    } catch (e) { err.textContent = sampleErr(e); }
+    finally { var b = $('#u-btn'); if (b) { b.disabled = false; b.textContent = 'Extraire la recette'; } }
+  }
+
+  function weekLabel() {
+    var d = new Date(), day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day);
+    return 'Semaine du ' + d.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' });
+  }
+  function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
+  function subRecipes() {
+    var m = state.recipes.filter(function (r) { return r.selected; }).length;
+    return plural(state.recipes.length, 'recette') + ' · ' + m + ' au menu';
+  }
+  function badgeCount() {
+    var items = shoppingItems();
+    return items.filter(function (e) { return !state.shopping.checked[e.key]; }).length + state.shopping.manual.filter(function (m) { return !m.done; }).length;
+  }
+  function updateBadge() {
+    var n = badgeCount(), b = $('#badge');
+    b.hidden = n === 0; b.textContent = n > 99 ? '99+' : n;
+  }
+
+  function filtered() {
+    var q = norm(ui.q || '');
+    return state.recipes.filter(function (r) {
+      if (ui.cat !== 'Toutes' && r.cat !== ui.cat) return false;
+      if (ui.tags.length && !ui.tags.every(function (t) { return r.tags.indexOf(t) >= 0; })) return false;
+      if (!q) return true;
+      var hay = r.title + ' ' + r.ingredients.map(function (i) { return i.name; }).join(' ') + ' ' + r.tags.join(' ');
+      return hay.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(ui.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')) >= 0;
+    });
+  }
+  function card(r) {
+    var n = r.ingredients.length;
+    return '<article class="card' + (r.selected ? ' on' : '') + '">' +
+      '<button class="card-main" type="button" data-act="open" data-id="' + r.id + '"><span class="cat cat-' + CATS.indexOf(r.cat) + '">' + r.cat + '</span><h3>' + esc(r.title) + '</h3><p class="meta">' + plural(r.servings, 'part') + ' · ' + plural(n, 'ingrédient') + '</p>' + (r.tags.length ? '<span class="tagrow">' + r.tags.map(tagPill).join('') + '</span>' : '') + '</button>' +
+      '<label class="pick"><input class="sr" type="checkbox" data-act="toggle" data-id="' + r.id + '"' + (r.selected ? ' checked' : '') + '><span class="box"></span>Au menu</label></article>';
+  }
+  function listHTML() {
+    if (!state.recipes.length) {
+      if (mode === 'shared') {
+        var nl = synced() ? hasLocal() : 0;
+        return '<div class="empty"><strong>Le carnet partagé est vide</strong>Ajoute une recette' + (nl ? ' ou reprends celles de cet appareil.' : '.') +
+          (nl ? '<br><button class="btn btn-sage" type="button" data-act="adopt-local">Récupérer mes ' + nl + ' recettes</button>' : '') +
+          (synced() ? '<br><button class="btn btn-ghost" type="button" data-act="seed-examples">Ajouter les 3 recettes d\'exemple</button>' : '') + '</div>';
+      }
+      return '<div class="empty"><strong>Aucune recette pour l\'instant</strong>Ajoute ta première recette ou remets les exemples depuis l\'onglet Sauvegarde.</div>';
+    }
+    var l = filtered();
+    if (!l.length) return '<div class="empty"><strong>Rien trouvé</strong>Essaie un autre mot ou une autre catégorie.</div>';
+    return '<div class="list">' + l.map(card).join('') + '</div>';
+  }
+  function recipesView() {
+    var chips = ['Toutes'].concat(CATS).map(function (c) { return '<button type="button" class="chip' + (ui.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + (c !== 'Toutes' ? 's' : '') + '</button>'; }).join('');
+    var tchips = state.tags.length ? '<div class="chips tchips" role="group" aria-label="Filtrer par tag">' + state.tags.map(function (t) { return '<button type="button" class="chip tchip' + (ui.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' : '';
+    return roNote() + peopleHTML('Les quantités des fiches et des courses s\'adaptent.') + '<input class="search" id="q" type="search" placeholder="Rechercher une recette ou un ingrédient" aria-label="Rechercher" value="' + esc(ui.q) + '" autocomplete="off">' +
+      '<div class="chips" role="group" aria-label="Filtrer par catégorie">' + chips + '</div>' + tchips + '<div id="list">' + listHTML() + '</div>';
+  }
+
+  function coursesView() {
+    var items = shoppingItems(), ch = state.shopping.checked, man = state.shopping.manual;
+    var sel = state.recipes.filter(function (r) { return r.selected; });
+    var todo = items.filter(function (e) { return !ch[e.key]; }), done = items.filter(function (e) { return ch[e.key]; });
+    var mT = man.filter(function (m) { return !m.done; }), mD = man.filter(function (m) { return m.done; });
+    var html = peopleHTML('Les quantités se recalculent pour ce nombre de personnes.') + '<form class="add-row" id="mform"><input class="inp" id="m-in" type="text" placeholder="Ajouter un article (ex. sopalin)" aria-label="Article à ajouter" autocomplete="off"><button class="btn btn-sage" type="submit">Ajouter</button></form>';
+    if (sel.length) html += '<div class="menu-chips" aria-label="Recettes au menu">' + sel.map(function (r) { return '<span>' + esc(r.title) + '</span>'; }).join('') + '</div>';
+    if (!items.length && !man.length) {
+      return html + '<div class="empty"><strong>Ta liste est vide</strong>Coche « Au menu » sur des recettes et les ingrédients arrivent ici, déjà additionnés.<br><button class="btn btn-primary" type="button" data-tab="recipes">Choisir des recettes</button></div>';
+    }
+    function rowE(e, isDone) {
+      var q = fmtQty(e.qty, e.unit, e.hasQty, true);
+      return '<label class="row' + (isDone ? ' done' : '') + '"><input class="sr" type="checkbox" data-act="shop" data-key="' + esc(e.key) + '"' + (isDone ? ' checked' : '') + '><span class="box"></span><span class="grow"><span class="nm">' + esc(cap(e.name)) + '</span><span class="from">' + esc(e.from.join(' · ')) + '</span></span>' + (q ? '<span class="qty">' + q + '</span>' : '') + '</label>';
+    }
+    function rowM(m) {
+      return '<div class="row' + (m.done ? ' done' : '') + '"><label style="display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer"><input class="sr" type="checkbox" data-act="mdone" data-id="' + m.id + '"' + (m.done ? ' checked' : '') + '><span class="box"></span><span class="grow"><span class="nm">' + esc(m.text) + '</span><span class="from">Ajouté à la main</span></span></label><button class="icon-btn" type="button" data-act="mrm" data-id="' + m.id + '" aria-label="Supprimer ' + esc(m.text) + '">✕</button></div>';
+    }
+    var total = items.length + man.length, left = todo.length + mT.length;
+    html += '<h2 class="sec">À acheter · ' + left + '</h2>';
+    html += left ? '<div class="rows">' + todo.map(function (e) { return rowE(e, false); }).join('') + mT.map(rowM).join('') + '</div>' : '<div class="empty"><strong>Tout est dans le panier</strong>Bonne cuisine !</div>';
+    if (done.length + mD.length) {
+      html += '<h2 class="sec">Dans le panier · ' + (done.length + mD.length) + '</h2><div class="rows">' + done.map(function (e) { return rowE(e, true); }).join('') + mD.map(rowM).join('') + '</div>';
+      html += '<div class="tools"><button class="btn btn-ghost" type="button" data-act="uncheck">Tout décocher</button>' + (mD.length ? '<button class="btn btn-ghost" type="button" data-act="clear-manual">Retirer mes articles cochés</button>' : '') + '</div>';
+    }
+    return html;
+  }
+
+  function exportObj() { return { app: 'carnet-de-cuisine', version: 2, exportedAt: new Date().toISOString(), recipes: state.recipes, shopping: state.shopping, tags: state.tags, people: state.people }; }
+  function dataView() {
+    return (storageOK ? '' : '<div class="warn">La sauvegarde automatique est bloquée dans ce navigateur (navigation privée ?). Copie ton export JSON régulièrement.</div>') +
+      sharePanel() + tagsPanel() +
+      '<section class="panel"><h2>Exporter mes recettes</h2><p>Copie ce texte et garde-le dans une note ou un e-mail. Il contient tes recettes, ton menu et ta liste de courses.</p>' +
+      '<label class="lbl sr" for="exp">Export JSON</label><textarea class="inp" id="exp" readonly>' + esc(JSON.stringify(exportObj(), null, 2)) + '</textarea>' +
+      '<button class="btn btn-sage btn-block" type="button" data-act="copy">Copier l\'export</button></section>' +
+      '<section class="panel"><h2>Importer</h2><p>Choisis un fichier JSON ou colle le texte exporté.</p>' +
+      '<input class="file" id="imp-file" type="file" accept=".json,application/json" aria-label="Fichier JSON à importer">' +
+      '<label class="lbl sr" for="imp-text">Texte JSON à importer</label><textarea class="inp" id="imp-text" placeholder="Colle ici le JSON exporté"></textarea>' +
+      '<p class="ferr" id="imp-err" role="alert"></p>' +
+      '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="import-add">Ajouter au carnet</button>' + (mode === 'shared' ? '' : '<button class="btn btn-danger" type="button" data-act="import-replace">Tout remplacer</button>') + '</div></section>' +
+      (mode === 'shared'
+        ? '<section class="panel"><h2>Recettes d\'exemple</h2><p>Ajoute le velouté, les lasagnes et la tarte au carnet partagé. Tes recettes ne sont pas touchées.</p><button class="btn btn-ghost btn-block" type="button" data-act="seed-examples">Ajouter les exemples</button></section>'
+        : '<section class="panel"><h2>Repartir de zéro</h2><p>Remet les trois recettes d\'exemple et efface tes recettes actuelles.</p><button class="btn btn-ghost btn-block" type="button" data-act="reset">Remettre les exemples</button></section>');
+  }
+
+  function render() {
+    var t = ui.tab;
+    document.querySelectorAll('.tab').forEach(function (b) {
+      var on = b.dataset.tab === t; b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (mode === 'login') {
+      $('#fab').hidden = true; $('#badge').hidden = true;
+      $('#eyebrow').textContent = 'Carnet partagé'; $('#h1').textContent = 'Connexion'; $('#sub').textContent = 'Utilise le compte créé pour toi dans Firebase.';
+      view.innerHTML = loginHTML(); return;
+    }
+    if (mode === 'loading' || (mode === 'shared' && !ready)) {
+      $('#fab').hidden = true; $('#badge').hidden = true;
+      $('#eyebrow').textContent = 'Carnet partagé'; $('#h1').textContent = 'Un instant…'; $('#sub').textContent = '';
+      view.innerHTML = dbErr
+        ? dbErrHTML()
+        : '<div class="empty"><strong>Ouverture du carnet…</strong>' + (slow ? 'La connexion est lente. Les recettes s\'afficheront dès qu\'elle revient.' : 'Je récupère vos recettes.') + '</div>';
+      return;
+    }
+    $('#fab').hidden = t !== 'recipes' || readOnly;
+    if (t === 'recipes') {
+      $('#eyebrow').textContent = weekLabel(); $('#h1').textContent = 'Mes recettes'; $('#sub').textContent = subRecipes();
+      view.innerHTML = recipesView();
+    } else if (t === 'courses') {
+      var items = shoppingItems(), man = state.shopping.manual;
+      var tot = items.length + man.length, left = badgeCount();
+      $('#eyebrow').textContent = weekLabel(); $('#h1').textContent = 'Liste de courses';
+      $('#sub').textContent = tot ? (tot - left) + ' sur ' + plural(tot, 'article') + ' dans le panier' : 'Rien à acheter pour le moment';
+      view.innerHTML = coursesView();
+    } else {
+      $('#eyebrow').textContent = 'Tes données'; $('#h1').textContent = 'Sauvegarde'; $('#sub').textContent = mode === 'shared' ? 'Partagé en direct avec les personnes invitées.' : 'Enregistré automatiquement dans ce navigateur.';
+      view.innerHTML = dataView();
+    }
+    updateBadge();
+  }
+  function setTab(t) { ui.tab = t; render(); window.scrollTo(0, 0); }
+
+  var toastT;
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- Feuilles : fiche et formulaire ---------- */
+  function openSheet(html) { sheet.innerHTML = html; sheet.hidden = false; sheet.scrollTop = 0; document.documentElement.classList.add('lock'); }
+  function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; document.documentElement.classList.remove('lock'); render(); }
+  function byId(id) { return state.recipes.filter(function (r) { return r.id === id; })[0]; }
+
+  function detailHTML(r) {
+    ui.openId = r.id;
+    var ings = r.ingredients.length ? '<ul class="ilist">' + r.ingredients.map(function (i) {
+      return '<li><span>' + esc(cap(i.name)) + '</span><span class="q">' + fmtQty(i.qty ? i.qty * scale(r) : null, i.unit) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="meta">Aucun ingrédient renseigné.</p>';
+    var steps = r.steps.split('\n').map(function (s) { return s.replace(/^\s*\d+[\).\s-]+/, '').trim(); }).filter(Boolean);
+    var st = steps.length ? '<ol class="steps">' + steps.map(function (s) { return '<li><span>' + esc(s) + '</span></li>'; }).join('') + '</ol>' : '<p class="meta">Aucune étape renseignée.</p>';
+    return '<div class="sheet-in"><div class="sbar"><button class="btn-back" type="button" data-act="close">← Retour</button></div>' +
+      '<span class="cat cat-' + CATS.indexOf(r.cat) + '">' + r.cat + '</span><h2>' + esc(r.title) + '</h2>' + (r.tags.length ? '<span class="tagrow">' + r.tags.map(tagPill).join('') + '</span>' : '') +
+      '<label class="menu-toggle"><input class="sr" type="checkbox" data-act="toggle" data-id="' + r.id + '"' + (r.selected ? ' checked' : '') + '><span class="box"></span>Au menu de la semaine</label>' +
+      peopleHTML('Recette écrite pour ' + plural(r.servings, 'part') + '.') +
+      '<h3 class="sec">Ingrédients</h3>' + ings + '<h3 class="sec">Préparation</h3>' + st +
+      '<div class="delzone" id="delzone"><button class="btn btn-danger" type="button" data-act="del-ask">Supprimer la recette</button></div></div>' +
+      '<div class="sheet-bar"><div><button class="btn btn-primary" type="button" data-act="edit" data-id="' + r.id + '">Modifier la recette</button></div></div>';
+  }
+  function ingRow(i) {
+    i = i || { name: '', qty: null, unit: 'g' };
+    var k = uid();
+    return '<div class="ing" data-row><input class="inp f-name" id="in-' + k + '" type="text" placeholder="Ingrédient (ex. farine)" value="' + esc(i.name) + '" aria-label="Nom de l\'ingrédient" autocomplete="off">' +
+      '<div class="ing2"><input class="inp f-qty" id="iq-' + k + '" type="text" inputmode="decimal" placeholder="Quantité" value="' + (i.qty == null ? '' : i.qty) + '" aria-label="Quantité">' +
+      '<select class="inp f-unit" id="iu-' + k + '" aria-label="Unité">' + UNITS.map(function (u) { return '<option value="' + esc(u[0]) + '"' + (u[0] === i.unit ? ' selected' : '') + '>' + u[1] + '</option>'; }).join('') + '</select>' +
+      '<button class="icon-btn" type="button" data-act="rm-ing" aria-label="Retirer l\'ingrédient">✕</button></div></div>';
+  }
+  function formHTML(r) {
+    var isNew = !r; r = r || { title: '', cat: 'Plat', servings: state.people, steps: '', ingredients: [], tags: [] };
+    var rows = (r.ingredients.length ? r.ingredients : [null]).map(ingRow).join('');
+    return '<div class="sheet-in"><div class="sbar"><button class="btn-back" type="button" data-act="' + (isNew ? 'close' : 'open') + '" data-id="' + (r.id || '') + '">← Annuler</button></div>' +
+      '<h2>' + (isNew ? 'Nouvelle recette' : 'Modifier la recette') + '</h2>' + (isNew && sampleFn ? importPanel() : '') + '<form id="rform" data-id="' + (r.id || '') + '" style="margin-top:20px" novalidate>' +
+      '<div class="field"><label for="f-title"><span class="lbl">Titre</span></label><input class="inp" id="f-title" type="text" value="' + esc(r.title) + '" placeholder="Ex. Gratin dauphinois" autocomplete="off"></div>' +
+      '<div class="field"><span class="lbl" id="cat-l">Catégorie</span><div class="segs" role="radiogroup" aria-labelledby="cat-l">' + CATS.map(function (c) { return '<label class="seg"><input class="sr" type="radio" name="cat" id="cat-' + CATS.indexOf(c) + '" value="' + c + '"' + (c === r.cat ? ' checked' : '') + '><span>' + c + '</span></label>'; }).join('') + '</div></div>' +
+      '<div class="field"><label for="f-serv"><span class="lbl">Nombre de parts</span></label><div class="stepper"><button class="icon-btn" type="button" data-act="serv" data-d="-1" aria-label="Moins de parts">−</button><input class="inp" id="f-serv" type="text" inputmode="numeric" value="' + r.servings + '"><button class="icon-btn" type="button" data-act="serv" data-d="1" aria-label="Plus de parts">+</button></div></div>' +
+      tagField(r) + '<div class="field"><span class="lbl">Ingrédients</span><div id="ings">' + rows + '</div><button class="btn btn-ghost" type="button" data-act="add-ing">+ Ajouter un ingrédient</button></div>' +
+      '<div class="field"><label for="f-steps"><span class="lbl">Étapes de préparation</span></label><p class="hint">Une étape par ligne.</p><textarea class="inp" id="f-steps" placeholder="Éplucher les pommes de terre…">' + esc(r.steps) + '</textarea></div>' +
+      '<p class="ferr" id="ferr" role="alert"></p></form></div>' +
+      '<div class="sheet-bar"><div><button class="btn btn-primary" type="submit" form="rform">Enregistrer</button></div></div>';
+  }
+  function saveRecipe() {
+    var f = $('#rform'), id = f.dataset.id;
+    var title = $('#f-title').value.trim();
+    if (!title) { $('#ferr').textContent = 'Donne un titre à la recette.'; $('#f-title').focus(); return; }
+    var cat = (f.querySelector('input[name="cat"]:checked') || {}).value || 'Plat';
+    var servings = Math.max(1, parseInt($('#f-serv').value, 10) || 4);
+    var ings = [].slice.call(f.querySelectorAll('[data-row]')).map(function (row) {
+      var name = row.querySelector('.f-name').value.trim(); if (!name) return null;
+      var q = parseFloat(row.querySelector('.f-qty').value.replace(',', '.')); if (!isFinite(q) || q <= 0) q = null;
+      return { name: name, qty: q, unit: row.querySelector('.f-unit').value };
+    }).filter(Boolean);
+    var steps = $('#f-steps').value.trim();
+    var r = id ? byId(id) : null;
+    var tags = [].slice.call(f.querySelectorAll('input[name="tag"]:checked')).map(function (x) { return x.value; });
+    tags.forEach(function (t) { if (!hasTag(t)) state.tags.push(t); });
+    if (r) { r.title = title; r.cat = cat; r.servings = servings; r.ingredients = ings; r.steps = steps; r.tags = tags; }
+    else { r = { id: uid(), title: title, cat: cat, servings: servings, ingredients: ings, steps: steps, tags: tags, selected: false }; state.recipes.unshift(r); }
+    save(); render(); openSheet(detailHTML(r)); toast('Recette enregistrée');
+  }
+
+  /* ---------- Import ---------- */
+  function showImpErr(m) { var e = $('#imp-err'); if (e) e.textContent = m; }
+  function doImport(mode) {
+    var txt = ($('#imp-text').value || '').trim();
+    showImpErr('');
+    if (!txt) { showImpErr('Colle un texte JSON ou choisis un fichier.'); return; }
+    var d; try { d = JSON.parse(txt); } catch (e) { showImpErr('Ce texte n\'est pas un JSON valide.'); return; }
+    var recs = Array.isArray(d) ? d : (d && d.recipes);
+    if (!Array.isArray(recs)) { showImpErr('Je ne trouve pas de liste de recettes dans ce fichier.'); return; }
+    var clean = recs.map(cleanRecipe).filter(Boolean);
+    if (!clean.length) { showImpErr('Aucune recette valide dans ce fichier.'); return; }
+    if (mode === 'replace') {
+      state.recipes = clean;
+      state.shopping = (d && !Array.isArray(d) && d.shopping) ? cleanShopping(d.shopping) : { checked: {}, manual: [] };
+      toast(plural(clean.length, 'recette') + ' importée' + (clean.length > 1 ? 's' : ''));
+    } else {
+      var ids = {}, titles = {}, added = 0;
+      state.recipes.forEach(function (r) { ids[r.id] = 1; titles[norm(r.title) + '|' + r.cat] = 1; });
+      clean.forEach(function (r) {
+        if (titles[norm(r.title) + '|' + r.cat]) return;
+        if (ids[r.id]) r.id = uid();
+        state.recipes.push(r); added++;
+      });
+      toast(added ? plural(added, 'recette') + ' ajoutée' + (added > 1 ? 's' : '') : 'Ces recettes existent déjà');
+    }
+    var extra = (d && !Array.isArray(d) && Array.isArray(d.tags)) ? d.tags : [];
+    state = mkState(state.recipes, state.shopping, (mode === 'replace' ? [] : state.tags).concat(extra), (mode === 'replace' && d && d.people) ? d.people : state.people);
+    save(); render();
+  }
+  function arm(btn, label, fn) {
+    if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); fn(); return; }
+    var orig = btn.textContent; btn.textContent = label;
+    btn.dataset.armed = setTimeout(function () { btn.textContent = orig; delete btn.dataset.armed; }, 4000);
+  }
+
+  /* ---------- Événements ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act],[data-tab],[data-cat],[data-tag]'); if (!el) return;
+    if (el.dataset.tab) { if (!sheet.hidden) closeSheet(); setTab(el.dataset.tab); return; }
+    if (el.dataset.cat) { ui.cat = el.dataset.cat; render(); return; }
+    if (el.dataset.tag) {
+      var ti = ui.tags.indexOf(el.dataset.tag);
+      if (ti >= 0) ui.tags.splice(ti, 1); else ui.tags.push(el.dataset.tag);
+      render(); return;
+    }
+    var act = el.dataset.act, id = el.dataset.id, r;
+    if (act === 'open') { r = byId(id); if (r) openSheet(detailHTML(r)); }
+    else if (act === 'close') { closeSheet(); }
+    else if (act === 'new') { openSheet(formHTML(null)); $('#f-title').focus(); }
+    else if (act === 'edit') { r = byId(id); if (r) openSheet(formHTML(r)); }
+    else if (act === 'add-ing') { $('#ings').insertAdjacentHTML('beforeend', ingRow(null)); var rows = document.querySelectorAll('#ings .f-name'); rows[rows.length - 1].focus(); }
+    else if (act === 'rm-ing') { var row = el.closest('[data-row]'); var all = document.querySelectorAll('#ings [data-row]'); if (all.length > 1) row.remove(); else { row.querySelector('.f-name').value = ''; row.querySelector('.f-qty').value = ''; } }
+    else if (act === 'serv') { var inp = $('#f-serv'); inp.value = Math.max(1, (parseInt(inp.value, 10) || 4) + Number(el.dataset.d)); }
+    else if (act === 'del-ask') {
+      $('#delzone').innerHTML = '<p>Supprimer cette recette définitivement ?</p><div class="two"><button class="btn btn-ghost" type="button" data-act="del-no">Annuler</button><button class="btn btn-primary" type="button" data-act="del-yes">Oui, supprimer</button></div>';
+    }
+    else if (act === 'del-no') { $('#delzone').innerHTML = '<button class="btn btn-danger" type="button" data-act="del-ask">Supprimer la recette</button>'; }
+    else if (act === 'del-yes') {
+      var cur = sheet.querySelector('[data-act="edit"]').dataset.id;
+      state.recipes = state.recipes.filter(function (x) { return x.id !== cur; });
+      save(); closeSheet(); render(); toast('Recette supprimée');
+    }
+    else if (act === 'ppl') {
+      state.people = clampP(state.people + Number(el.dataset.d)); save(); render();
+      if (!sheet.hidden && sheet.querySelector('.menu-toggle') && byId(ui.openId)) { var st0 = sheet.scrollTop; openSheet(detailHTML(byId(ui.openId))); sheet.scrollTop = st0; }
+    }
+    else if (act === 'add-tag') { addFormTag(); }
+    else if (act === 'tag-del') {
+      var tn = el.dataset.name;
+      state.tags = state.tags.filter(function (t) { return t !== tn; });
+      state.recipes.forEach(function (x) { x.tags = x.tags.filter(function (t) { return t !== tn; }); });
+      ui.tags = ui.tags.filter(function (t) { return t !== tn; });
+      save(); render(); toast('Tag supprimé');
+    }
+    else if (act === 'extract') { extract(); }
+    else if (act === 'go-local') { goLocal(); }
+    else if (act === 'logout') { if (auth) auth.signOut(); }
+    else if (act === 'adopt-local') { adoptLocal(); }
+    else if (act === 'seed-examples') { seedExamples(); }
+    else if (act === 'mrm') { state.shopping.manual = state.shopping.manual.filter(function (m) { return m.id !== id; }); save(); render(); }
+    else if (act === 'uncheck') { state.shopping.checked = {}; state.shopping.manual.forEach(function (m) { m.done = false; }); save(); render(); }
+    else if (act === 'clear-manual') { state.shopping.manual = state.shopping.manual.filter(function (m) { return !m.done; }); save(); render(); }
+    else if (act === 'copy') {
+      var ta = $('#exp'); var text = ta.value;
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Export copié'); }, function () { ta.focus(); ta.select(); toast('Texte sélectionné : copie-le à la main'); });
+    }
+    else if (act === 'import-add') { doImport('add'); }
+    else if (act === 'import-replace') { arm(el, 'Confirmer : tout remplacer', function () { doImport('replace'); }); }
+    else if (act === 'reset') { arm(el, 'Confirmer la remise à zéro', function () { state = seed(); save(); render(); toast('Exemples restaurés'); }); }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.id === 'imp-file' && el.files && el.files[0]) {
+      var fr = new FileReader();
+      fr.onload = function () { $('#imp-text').value = String(fr.result || ''); showImpErr(''); toast('Fichier chargé. Choisis comment l\'importer.'); };
+      fr.onerror = function () { showImpErr('Impossible de lire ce fichier.'); };
+      fr.readAsText(el.files[0]); return;
+    }
+    var act = el.dataset && el.dataset.act; if (!act) return;
+    if (act === 'toggle') {
+      var r = byId(el.dataset.id); if (!r) return;
+      r.selected = el.checked; save();
+      if (!sheet.hidden) { render(); }
+      else {
+        var c = el.closest('.card'); if (c) c.classList.toggle('on', el.checked);
+        $('#sub').textContent = subRecipes(); updateBadge();
+      }
+    } else if (act === 'shop') {
+      if (el.checked) state.shopping.checked[el.dataset.key] = true; else delete state.shopping.checked[el.dataset.key];
+      save(); render();
+    } else if (act === 'mdone') {
+      state.shopping.manual.forEach(function (m) { if (m.id === el.dataset.id) m.done = el.checked; });
+      save(); render();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { ui.q = e.target.value; $('#list').innerHTML = listHTML(); }
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'rform') saveRecipe();
+    else if (e.target.id === 'lform') { doLogin(); }
+    else if (e.target.id === 'tform') {
+      var tin = $('#t-in'), tv = tin.value.trim().slice(0, 24);
+      if (!tv) { tin.focus(); return; }
+      if (hasTag(tv)) toast('Ce tag existe déjà'); else { state.tags.push(tv); save(); }
+      render(); $('#t-in').focus();
+    }
+    else if (e.target.id === 'mform') {
+      var inp = $('#m-in'), t = inp.value.trim(); if (!t) { inp.focus(); return; }
+      state.shopping.manual.push({ id: uid(), text: t, done: false, at: Date.now() }); save(); render(); $('#m-in').focus();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'f-newtag') { e.preventDefault(); addFormTag(); return; }
+    if (e.key === 'Escape' && !sheet.hidden) closeSheet();
+  });
+
+  render();
+  connect();
+})();
+</script>
+</body>
+</html>
