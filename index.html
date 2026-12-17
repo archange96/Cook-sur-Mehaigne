@@ -207,6 +207,12 @@
   .panel .add-row { margin-bottom: 14px; }
   .imp textarea.inp { font-family: var(--font-b); font-size: 16px; min-height: 96px; }
 
+  /* Photos */
+  .card-main { display: flex; align-items: flex-start; gap: 14px; }
+  .cm-txt { display: block; min-width: 0; flex: 1; }
+  .thumb { order: 2; flex: none; width: 76px; height: 76px; object-fit: cover; border-radius: 14px; background: var(--surface2); }
+  .hero { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 20px; margin-bottom: 14px; background: var(--surface2); }
+  .imgpv .hero { max-height: 180px; margin-bottom: 8px; }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px); transform: translate(-50%, 8px); max-width: min(92vw, 420px); padding: 12px 18px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -239,6 +245,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
 (function () {
   var KEY = 'carnet-cuisine-v1';
@@ -292,6 +299,12 @@
   }
   function hasTag(t) { return state.tags.some(function (x) { return x.toLowerCase() === String(t).toLowerCase(); }); }
   function scale(r) { return state.people / (r.servings || 1); }
+  function cleanImage(v) {
+    v = typeof v === 'string' ? v.trim() : '';
+    if (/^https:\/\/\S{4,1900}$/i.test(v)) return v;
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length < 700000) return v;
+    return '';
+  }
   function cleanRecipe(r) {
     if (!r || typeof r !== 'object') return null;
     var title = String(r.title || '').trim(); if (!title) return null;
@@ -307,7 +320,7 @@
       if (!UNITS.some(function (u) { return u[0] === unit; })) unit = '';
       return { name: name, qty: q, unit: unit };
     }).filter(Boolean);
-    return { id: String(r.id || uid()).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100), title: title, cat: cat, servings: servings, steps: steps, ingredients: ingredients, tags: cleanTags(r.tags), selected: !!r.selected, createdAt: Number(r.createdAt) || 0 };
+    return { id: String(r.id || uid()).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100), title: title, cat: cat, servings: servings, steps: steps, ingredients: ingredients, tags: cleanTags(r.tags), image: cleanImage(r.image), selected: !!r.selected, createdAt: Number(r.createdAt) || 0 };
   }
   function cleanShopping(s) {
     var out = { checked: {}, manual: [] };
@@ -347,7 +360,7 @@
     try { if (localStorage.getItem(KEY + '-adopted')) return 0; } catch (e) {}
     var l = load(); return l ? l.recipes.length : 0;
   }
-  function sig(r) { return JSON.stringify([r.title, r.cat, r.servings, r.tags, r.ingredients, r.steps, !!r.selected]); }
+  function sig(r) { return JSON.stringify([r.title, r.cat, r.servings, r.tags, r.ingredients, r.steps, !!r.selected, r.image || '']); }
   function hid(k) { var h = 5381; for (var i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36) + k.length.toString(36); }
   function tid(n) { return 't' + hid(n.toLowerCase()); }
   function cid(k) { return 'c' + hid(k); }
@@ -360,7 +373,7 @@
       var s = sig(r);
       if (shadow.rec[r.id] !== s) {
         if (!r.createdAt) r.createdAt = Date.now();
-        ops.push(['set', 'recipes/' + r.id, { title: r.title, cat: r.cat, servings: r.servings, tags: r.tags, ingredients: r.ingredients, steps: r.steps, selected: !!r.selected, createdAt: r.createdAt, updatedAt: Date.now() }]);
+        ops.push(['set', 'recipes/' + r.id, { title: r.title, cat: r.cat, servings: r.servings, tags: r.tags, ingredients: r.ingredients, steps: r.steps, image: r.image || '', selected: !!r.selected, createdAt: r.createdAt, updatedAt: Date.now() }]);
         shadow.rec[r.id] = s;
       }
     });
@@ -468,15 +481,15 @@
     state = load() || seed(); saveLocal(); render();
   }
   var FIREBASE_CONFIG = {
-     apiKey: "AIzaSyAK2xnylLi1KGBaQlvLu5esCkVRNfSzfhI",
-  authDomain: "cook-sur-mehaigne.firebaseapp.com",
-  projectId: "cook-sur-mehaigne",
-    appId: "1:840201208358:web:ba30ae3b63a41f33595ce7"
+    apiKey: 'COLLE_ICI',
+    authDomain: 'COLLE_ICI',
+    projectId: 'COLLE_ICI',
+    appId: 'COLLE_ICI'
   };
   var auth = null, fb = null, unsubs = [];
   function stopShared() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
   function connect() {
-    var cfg = FIREBASE_CONFIG;
+    var cfg = window.FIREBASE_CONFIG || FIREBASE_CONFIG;
     if (!window.firebase || !cfg.apiKey || cfg.apiKey.indexOf('COLLE') === 0) { goLocal(); return; }
     try { firebase.initializeApp(cfg); auth = firebase.auth(); fb = firebase.firestore(); } catch (e) { goLocal(); return; }
     dbh = { doc: function (p) { return fb.doc(p); }, collection: function (p) { return fb.collection(p); } };
@@ -516,7 +529,7 @@
   }
   function roNote() { return readOnly ? '<div class="warn">Tu peux consulter le carnet, pas le modifier. Demande à être invité comme éditeur ou contributeur.</div>' : ''; }
   function sharePanel() {
-    if (mode !== 'shared') return '<div class="warn">Mode local : tes recettes restent sur cet appareil et ne sont pas partagées. Pour partager à deux, renseigne FIREBASE_CONFIG dans index.html.</div>';
+    if (mode !== 'shared') return '<div class="warn">Mode local : tes recettes restent sur cet appareil et ne sont pas partagées. Pour partager à deux, renseigne le fichier config.js.</div>';
     var n = synced() ? hasLocal() : 0;
     return '<section class="panel"><h2>Carnet partagé</h2><p>Connecté en tant que ' + esc(auth && auth.currentUser ? auth.currentUser.email : '') + '. Les recettes, le menu, les tags, le nombre de personnes et la liste de courses sont les mêmes pour les comptes autorisés, en direct.</p><button class="btn btn-ghost btn-block" type="button" data-act="logout">Se déconnecter</button></section>' +
       (n ? '<section class="panel"><h2>Recettes de cet appareil</h2><p>' + plural(n, 'recette') + ' enregistrée' + (n > 1 ? 's' : '') + ' ici avant le partage.</p><button class="btn btn-sage btn-block" type="button" data-act="adopt-local">Les envoyer au carnet partagé</button></section>' : '');
@@ -586,6 +599,53 @@
   function peopleHTML(note) {
     return '<div class="people"><div class="people-t"><span class="lbl">Menu pour</span><span class="hint">' + note + '</span></div>' +
       '<div class="stepper"><button class="icon-btn" type="button" data-act="ppl" data-d="-1" aria-label="Une personne de moins">−</button><span class="ppl-n"><b>' + state.people + '</b> pers.</span><button class="icon-btn" type="button" data-act="ppl" data-d="1" aria-label="Une personne de plus">+</button></div></div>';
+  }
+  var formImage = '';
+  function thumbHTML(r) { return r.image ? '<img class="thumb" src="' + esc(r.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''; }
+  function imageField() {
+    return '<div class="field"><span class="lbl">Photo du plat</span><div id="imgpv" class="imgpv"></div>' +
+      '<div class="btn-row"><label class="btn btn-ghost" for="f-file" style="cursor:pointer">Prendre ou choisir une photo</label><button class="btn btn-ghost" type="button" data-act="img-clear" id="img-clear" hidden>Retirer la photo</button></div>' +
+      '<input class="sr" id="f-file" type="file" accept="image/*">' +
+      '<div class="add-row" style="margin:8px 0 0"><input class="inp" id="f-imgurl" type="url" inputmode="url" placeholder="… ou colle l\'adresse d\'une image" aria-label="Adresse de l\'image" autocomplete="off"><button class="btn btn-ghost" type="button" data-act="img-url">Utiliser</button></div>' +
+      '<p class="ferr" id="img-err" role="alert"></p></div>';
+  }
+  function showImgPv() {
+    var pv = $('#imgpv'); if (!pv) return;
+    pv.innerHTML = formImage ? '<img class="hero" src="' + esc(formImage) + '" alt="Aperçu de la photo" referrerpolicy="no-referrer">' : '';
+    var c = $('#img-clear'); if (c) c.hidden = !formImage;
+  }
+  function resizeImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, 900 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
+        var q = 0.78, out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 300000 && q > 0.4) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        if (out.length > 600000) { reject(new Error('trop gros')); return; }
+        resolve(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('lecture')); };
+      img.src = url;
+    });
+  }
+  function pickImage(file) {
+    var err = $('#img-err'); if (err) err.textContent = '';
+    if (!/^image\//.test(file.type || '')) { if (err) err.textContent = 'Ce fichier n\'est pas une image.'; return; }
+    resizeImage(file).then(function (u) { formImage = u; showImgPv(); }, function () { var e2 = $('#img-err'); if (e2) e2.textContent = 'Impossible de lire cette image. Essaie une autre photo.'; });
+  }
+  function useImageUrl() {
+    var inp = $('#f-imgurl'), err = $('#img-err'), v = (inp.value || '').trim();
+    err.textContent = '';
+    if (!v) { inp.focus(); return; }
+    if (!/^https:\/\/\S+$/i.test(v) || v.length > 1900) { err.textContent = 'L\'adresse doit commencer par https://'; return; }
+    var t = new Image(); t.referrerPolicy = 'no-referrer';
+    t.onload = function () { formImage = v; inp.value = ''; showImgPv(); };
+    t.onerror = function () { var e2 = $('#img-err'); if (e2) e2.textContent = 'Cette adresse ne donne pas d\'image. Enregistre la photo sur ton téléphone puis ajoute-la avec le bouton.'; };
+    t.src = v;
   }
   function tagPill(t) { return '<span class="tagpill">' + esc(t) + '</span>'; }
   function tagLabel(t, checked) {
@@ -687,7 +747,7 @@
   function card(r) {
     var n = r.ingredients.length;
     return '<article class="card' + (r.selected ? ' on' : '') + '">' +
-      '<button class="card-main" type="button" data-act="open" data-id="' + r.id + '"><span class="cat cat-' + CATS.indexOf(r.cat) + '">' + r.cat + '</span><h3>' + esc(r.title) + '</h3><p class="meta">' + plural(r.servings, 'part') + ' · ' + plural(n, 'ingrédient') + '</p>' + (r.tags.length ? '<span class="tagrow">' + r.tags.map(tagPill).join('') + '</span>' : '') + '</button>' +
+      '<button class="card-main" type="button" data-act="open" data-id="' + r.id + '">' + thumbHTML(r) + '<span class="cm-txt"><span class="cat cat-' + CATS.indexOf(r.cat) + '">' + r.cat + '</span><h3>' + esc(r.title) + '</h3><p class="meta">' + plural(r.servings, 'part') + ' · ' + plural(n, 'ingrédient') + '</p>' + (r.tags.length ? '<span class="tagrow">' + r.tags.map(tagPill).join('') + '</span>' : '') + '</span></button>' +
       '<label class="pick"><input class="sr" type="checkbox" data-act="toggle" data-id="' + r.id + '"' + (r.selected ? ' checked' : '') + '><span class="box"></span>Au menu</label></article>';
   }
   function listHTML() {
@@ -799,7 +859,7 @@
   }
 
   /* ---------- Feuilles : fiche et formulaire ---------- */
-  function openSheet(html) { sheet.innerHTML = html; sheet.hidden = false; sheet.scrollTop = 0; document.documentElement.classList.add('lock'); }
+  function openSheet(html) { sheet.innerHTML = html; sheet.hidden = false; sheet.scrollTop = 0; document.documentElement.classList.add('lock'); showImgPv(); }
   function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; document.documentElement.classList.remove('lock'); render(); }
   function byId(id) { return state.recipes.filter(function (r) { return r.id === id; })[0]; }
 
@@ -810,7 +870,7 @@
     }).join('') + '</ul>' : '<p class="meta">Aucun ingrédient renseigné.</p>';
     var steps = r.steps.split('\n').map(function (s) { return s.replace(/^\s*\d+[\).\s-]+/, '').trim(); }).filter(Boolean);
     var st = steps.length ? '<ol class="steps">' + steps.map(function (s) { return '<li><span>' + esc(s) + '</span></li>'; }).join('') + '</ol>' : '<p class="meta">Aucune étape renseignée.</p>';
-    return '<div class="sheet-in"><div class="sbar"><button class="btn-back" type="button" data-act="close">← Retour</button></div>' +
+    return '<div class="sheet-in"><div class="sbar"><button class="btn-back" type="button" data-act="close">← Retour</button></div>' + (r.image ? '<img class="hero" src="' + esc(r.image) + '" alt="Photo : ' + esc(r.title) + '" referrerpolicy="no-referrer">' : '') +
       '<span class="cat cat-' + CATS.indexOf(r.cat) + '">' + r.cat + '</span><h2>' + esc(r.title) + '</h2>' + (r.tags.length ? '<span class="tagrow">' + r.tags.map(tagPill).join('') + '</span>' : '') +
       '<label class="menu-toggle"><input class="sr" type="checkbox" data-act="toggle" data-id="' + r.id + '"' + (r.selected ? ' checked' : '') + '><span class="box"></span>Au menu de la semaine</label>' +
       peopleHTML('Recette écrite pour ' + plural(r.servings, 'part') + '.') +
@@ -827,14 +887,14 @@
       '<button class="icon-btn" type="button" data-act="rm-ing" aria-label="Retirer l\'ingrédient">✕</button></div></div>';
   }
   function formHTML(r) {
-    var isNew = !r; r = r || { title: '', cat: 'Plat', servings: state.people, steps: '', ingredients: [], tags: [] };
+    var isNew = !r; r = r || { title: '', cat: 'Plat', servings: state.people, steps: '', ingredients: [], tags: [] }; formImage = r.image || '';
     var rows = (r.ingredients.length ? r.ingredients : [null]).map(ingRow).join('');
     return '<div class="sheet-in"><div class="sbar"><button class="btn-back" type="button" data-act="' + (isNew ? 'close' : 'open') + '" data-id="' + (r.id || '') + '">← Annuler</button></div>' +
       '<h2>' + (isNew ? 'Nouvelle recette' : 'Modifier la recette') + '</h2>' + (isNew && sampleFn ? importPanel() : '') + '<form id="rform" data-id="' + (r.id || '') + '" style="margin-top:20px" novalidate>' +
       '<div class="field"><label for="f-title"><span class="lbl">Titre</span></label><input class="inp" id="f-title" type="text" value="' + esc(r.title) + '" placeholder="Ex. Gratin dauphinois" autocomplete="off"></div>' +
       '<div class="field"><span class="lbl" id="cat-l">Catégorie</span><div class="segs" role="radiogroup" aria-labelledby="cat-l">' + CATS.map(function (c) { return '<label class="seg"><input class="sr" type="radio" name="cat" id="cat-' + CATS.indexOf(c) + '" value="' + c + '"' + (c === r.cat ? ' checked' : '') + '><span>' + c + '</span></label>'; }).join('') + '</div></div>' +
       '<div class="field"><label for="f-serv"><span class="lbl">Nombre de parts</span></label><div class="stepper"><button class="icon-btn" type="button" data-act="serv" data-d="-1" aria-label="Moins de parts">−</button><input class="inp" id="f-serv" type="text" inputmode="numeric" value="' + r.servings + '"><button class="icon-btn" type="button" data-act="serv" data-d="1" aria-label="Plus de parts">+</button></div></div>' +
-      tagField(r) + '<div class="field"><span class="lbl">Ingrédients</span><div id="ings">' + rows + '</div><button class="btn btn-ghost" type="button" data-act="add-ing">+ Ajouter un ingrédient</button></div>' +
+      imageField() + tagField(r) + '<div class="field"><span class="lbl">Ingrédients</span><div id="ings">' + rows + '</div><button class="btn btn-ghost" type="button" data-act="add-ing">+ Ajouter un ingrédient</button></div>' +
       '<div class="field"><label for="f-steps"><span class="lbl">Étapes de préparation</span></label><p class="hint">Une étape par ligne.</p><textarea class="inp" id="f-steps" placeholder="Éplucher les pommes de terre…">' + esc(r.steps) + '</textarea></div>' +
       '<p class="ferr" id="ferr" role="alert"></p></form></div>' +
       '<div class="sheet-bar"><div><button class="btn btn-primary" type="submit" form="rform">Enregistrer</button></div></div>';
@@ -854,8 +914,8 @@
     var r = id ? byId(id) : null;
     var tags = [].slice.call(f.querySelectorAll('input[name="tag"]:checked')).map(function (x) { return x.value; });
     tags.forEach(function (t) { if (!hasTag(t)) state.tags.push(t); });
-    if (r) { r.title = title; r.cat = cat; r.servings = servings; r.ingredients = ings; r.steps = steps; r.tags = tags; }
-    else { r = { id: uid(), title: title, cat: cat, servings: servings, ingredients: ings, steps: steps, tags: tags, selected: false }; state.recipes.unshift(r); }
+    if (r) { r.title = title; r.cat = cat; r.servings = servings; r.ingredients = ings; r.steps = steps; r.tags = tags; r.image = formImage; }
+    else { r = { id: uid(), title: title, cat: cat, servings: servings, ingredients: ings, steps: steps, tags: tags, image: formImage, selected: false }; state.recipes.unshift(r); }
     save(); render(); openSheet(detailHTML(r)); toast('Recette enregistrée');
   }
 
@@ -935,6 +995,8 @@
     }
     else if (act === 'extract') { extract(); }
     else if (act === 'go-local') { goLocal(); }
+    else if (act === 'img-clear') { formImage = ''; showImgPv(); }
+    else if (act === 'img-url') { useImageUrl(); }
     else if (act === 'logout') { if (auth) auth.signOut(); }
     else if (act === 'adopt-local') { adoptLocal(); }
     else if (act === 'seed-examples') { seedExamples(); }
@@ -952,6 +1014,7 @@
 
   document.addEventListener('change', function (e) {
     var el = e.target;
+    if (el.id === 'f-file' && el.files && el.files[0]) { pickImage(el.files[0]); el.value = ''; return; }
     if (el.id === 'imp-file' && el.files && el.files[0]) {
       var fr = new FileReader();
       fr.onload = function () { $('#imp-text').value = String(fr.result || ''); showImpErr(''); toast('Fichier chargé. Choisis comment l\'importer.'); };
@@ -998,8 +1061,11 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.id === 'f-newtag') { e.preventDefault(); addFormTag(); return; }
+    if (e.key === 'Enter' && e.target.id === 'f-imgurl') { e.preventDefault(); useImageUrl(); return; }
     if (e.key === 'Escape' && !sheet.hidden) closeSheet();
   });
+
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.classList && (t.classList.contains('thumb') || t.classList.contains('hero'))) t.hidden = true; }, true);
 
   render();
   connect();
